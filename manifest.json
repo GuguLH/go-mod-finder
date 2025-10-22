@@ -1,0 +1,30 @@
+{
+    "manifest_version": 3,
+    "name": "Go Mod Finder",
+    "version": "1.0",
+    "description": "帮助Go开发者快速找到与本地Go版本兼容的依赖组件版本",
+    "action": {
+        "default_popup": "popup.html",
+        "default_icon": {
+            "16": "images/icon16.png",
+            "48": "images/icon48.png",
+            "128": "images/icon128.png"
+        },
+        "default_title": "Go Mod Finder"
+    },
+    "icons": {
+        "16": "images/icon16.png",
+        "48": "images/icon48.png",
+        "128": "images/icon128.png"
+    },
+    "permissions": [
+        "activeTab"
+    ],
+    "host_permissions": [
+        "https://proxy.golang.org/*",
+        "https://goproxy.cn/*"
+    ],
+    "background": {
+        "service_worker": "background.js"
+    }
+}

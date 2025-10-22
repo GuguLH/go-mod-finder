@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Go Mod Finder</title>
+
+    <style>
+      /* 基础和布局 */
+      :root {
+        --blue-800: #1e40af; /* 替换 2563eb */
+        --blue-500: #3b82f6;
+        --gray-800: #1f2937;
+        --gray-700: #374151;
+        --gray-600: #4b5563;
+        --gray-500: #6b7280;
+        --gray-100: #f3ff6;
+        --green-600: #059669;
+        --red-500: #ef4444;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+        --shadow-hover: 0 4px 6px rgba(0, 0, 0, 0.1),
+          0 2px 4px rgba(0, 0, 0, 0.06);
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background-color: #f8fafc;
+        color: var(--gray-800);
+        width: 360px;
+        padding: 1rem;
+        /* 确保 body 自身不会被内容撑大，防止滚动条出现在面板外部 */
+        overflow-x: hidden;
+      }
+
+      .container-wrapper {
+        max-width: 100%; /* 确保它适应 body 的 360px 宽度 */
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .card {
+        background: white;
+        border-radius: 0.5rem;
+        box-shadow: var(--shadow);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s ease;
+      }
+      .card:hover {
+        box-shadow: var(--shadow-hover);
+        transform: translateY(-2px);
+      }
+
+      .app-icon {
+        width: 32px; /* 设置图标宽度 */
+        height: 32px; /* 设置图标高度 */
+      }
+
+      .btn-primary {
+        background-color: var(--blue-800);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.25rem;
+        font-weight: 500;
+        width: 100%;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .btn-primary:hover {
+        background-color: #1d4ed8;
+      }
+
+      .btn-copy {
+        background-color: transparent;
+        padding: 0.25rem 0.25rem;
+        border: none; /* 确保没有边框 */
+        border-radius: 0.25rem; /* 使用统一圆角，确保不是方块 */
+        cursor: pointer;
+        color: var(--gray-700);
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+      }
+
+      .btn-copy:hover {
+        /* background-color: #e2e8f0; */
+        background-color: #f3f4f6;
+      }
+
+      .whitespace-nowrap {
+        white-space: nowrap;
+      }
+
+      .overflow-x-auto {
+        overflow-x: auto;
+      }
+
+      .input-field {
+        border: 1px solid #cbd5e1;
+        width: 100%;
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+        transition: all 0.2s ease;
+        box-sizing: border-box;
+      }
+      .input-field:focus {
+        border-color: var(--blue-800);
+        outline: none;
+        box-shadow: 0 0 0 1px var(--blue-800);
+      }
+
+      .badge {
+        background-color: #dbeafe;
+        color: var(--blue-800);
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+      }
+
+      .loading {
+        animation: pulse 1.5s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: var(--gray-800);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 4px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 1000;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+
+      .text-center {
+        text-align: center;
+      }
+      .mb-6 {
+        margin-bottom: 1.5rem;
+      }
+      .mb-4 {
+        margin-bottom: 1rem;
+      }
+      .mb-3 {
+        margin-bottom: 0.75rem;
+      }
+      .mt-4 {
+        margin-top: 1rem;
+      }
+      .mt-1 {
+        margin-top: 0.25rem;
+      }
+      .ml-1 {
+        margin-left: 0.25rem;
+      }
+      .mr-2 {
+        margin-right: 0.5rem;
+      }
+      .py-2 {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+      .p-2 {
+        padding: 0.5rem;
+      }
+      .text-2xl {
+        font-size: 1.5rem;
+      }
+      .text-lg {
+        font-size: 1.125rem;
+      }
+      .text-sm {
+        font-size: 0.875rem;
+      }
+      .text-xs {
+        font-size: 0.75rem;
+      }
+      .font-bold {
+        font-weight: 700;
+      }
+      .font-semibold {
+        font-weight: 600;
+      }
+      .font-medium {
+        font-weight: 500;
+      }
+      .font-mono {
+        font-family: "Consolas", "Monaco", monospace;
+      }
+      .text-blue-800 {
+        color: var(--blue-800);
+      }
+      .text-blue-500 {
+        color: var(--blue-500);
+      }
+      .text-gray-800 {
+        color: var(--gray-800);
+      }
+      .text-gray-700 {
+        color: var(--gray-700);
+      }
+      .text-gray-600 {
+        color: var(--gray-600);
+      }
+      .text-gray-500 {
+        color: var(--gray-500);
+      }
+      .text-green-600 {
+        color: var(--green-600);
+      }
+      .text-red-500 {
+        color: var(--red-500);
+      }
+      .bg-gray-100 {
+        background-color: var(--gray-100);
+      }
+      .rounded {
+        border-radius: 0.25rem;
+      }
+      .w-full {
+        width: 100%;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .flex {
+        display: flex;
+      }
+      .items-center {
+        align-items: center;
+      }
+      .justify-center {
+        justify-content: center;
+      }
+      .flex-1 {
+        flex: 1 1 0%;
+      }
+      .grid {
+        display: grid;
+      }
+      .grid-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .gap-4 {
+        gap: 1rem;
+      }
+      .overflow-x-auto {
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-wrapper">
+      <div class="mb-6">
+        <div class="flex items-center justify-center mb-2 w-full">
+          <img src="images/icon32.png" alt="图标" class="app-icon mr-2" />
+          <h1 class="text-2xl font-bold text-blue-800">Go Mod Finder</h1>
+        </div>
+        <p class="text-gray-600 text-center">
+          快速找到与本地Go版本兼容的依赖组件
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-3 text-gray-800">本地Go版本</h2>
+        <div class="relative">
+          <input
+            type="text"
+            id="targetGoVersion"
+            class="input-field"
+            placeholder="例如: 1.22"
+            value="1.22"
+          />
+          <div class="text-xs text-gray-500 mt-1">
+            请输入您本地的Go版本号 (格式: X.Y)
+          </div>
+          <div id="versionError" class="text-xs text-red-500 mt-1 hidden">
+            请输入有效的Go版本号 (格式: X.Y, 例如 1.22)
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="text-lg font-semibold mb-3 text-gray-800">模块查询</h2>
+        <div class="mb-3">
+          <input
+            type="text"
+            id="modulePath"
+            class="input-field"
+            placeholder="例如: github.com/gin-gonic/gin"
+          />
+          <div class="text-xs text-gray-500 mt-1">请输入Go模块路径</div>
+        </div>
+        <button id="searchButton" class="btn-primary">🔍 查找兼容版本</button>
+      </div>
+
+      <div id="resultSection" class="hidden">
+        <div class="card">
+          <h2 class="text-lg font-semibold mb-3 text-gray-800">查询结果</h2>
+
+          <div id="loading" class="text-center py-2 hidden">
+            <div class="loading text-blue-500 text-lg">
+              <span class="mr-2">⏳</span> 正在查询...
+            </div>
+          </div>
+
+          <div id="resultContent" class="hidden">
+            <div class="mb-4">
+              <h3 class="font-medium text-gray-700">模块路径</h3>
+              <p
+                id="moduleName"
+                class="text-lg font-semibold text-blue-800"
+              ></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div>
+                <h3 class="font-medium text-gray-700">兼容版本</h3>
+                <div class="flex items-center">
+                  <span
+                    id="compatibleVersion"
+                    class="text-xl font-bold text-green-600 mr-2"
+                  ></span>
+                  <span class="badge">推荐</span>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="font-medium text-gray-700">Go版本要求</h3>
+                <div class="flex items-center">
+                  <span
+                    id="requiredGoVersion"
+                    class="text-xl font-bold text-green-600 mr-2"
+                  ></span>
+                  <span class="badge">最低</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center mb-3 mt-4">
+              <h3 class="font-medium text-gray-700">一键复制</h3>
+
+              <button id="copyBtn" class="btn-copy px-2 rounded border-0 ml-1">
+                📋
+              </button>
+            </div>
+
+            <div
+              class="flex items-center"
+              style="border: 1px solid #cbd5e1; border-radius: 0.25rem"
+            >
+              <div class="flex-1 bg-gray-100 overflow-x-auto rounded p-2">
+                <code
+                  id="goGetCommand"
+                  class="text-sm font-mono text-gray-800 whitespace-nowrap"
+                ></code>
+              </div>
+            </div>
+          </div>
+
+          <div id="errorContent" class="hidden text-red-500">
+            <span class="mr-2">❌</span>
+            <span id="errorMessage"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast">已复制到剪贴板</div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
