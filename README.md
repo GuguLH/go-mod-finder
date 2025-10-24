@@ -1,6 +1,7 @@
 # Go Mod Finder (Web browser Extension)
 
 [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Edge Add-ons](https://img.shields.io/badge/Edge%20Add--ons-Store-blue.svg)](https://microsoftedge.microsoft.com/addons/detail/go-mod-finder/elchgjdeengilbmcpdcggmofbmljpdda)
 > 极速查找！Go Mod Finder 是一款专为 Go 开发者设计的 Chrome 扩展程序，帮助您根据本地 Go 版本，快速匹配兼容的 Go 模块依赖版本，彻底告别版本冲突。
 
 ## ✨ 核心特性
@@ -12,10 +13,14 @@
 
 ## 🖥️ 安装和使用
 
-### 手动安装 (开发者)
+### 方式一：从 Microsoft Edge 附加组件商店安装 (推荐)
+
+[点击此处安装 Go Mod Finder](https://microsoftedge.microsoft.com/addons/detail/go-mod-finder/elchgjdeengilbmcpdcggmofbmljpdda)
+
+### 方式二：手动安装 (开发者)
 
 1.  将本项目代码克隆或下载到本地。
-2.  打开 Chrome 浏览器，访问 `chrome://extensions/`。
+2.  打开 Chrome/Edge 浏览器，访问 `chrome://extensions/` 或者 `edge://extensions/`。
 3.  开启右上角的 **“开发者模式”**。
 4.  点击 **“加载已解压的扩展程序”**，选择您下载的 `go-mod-finder` 文件夹。
 5.  点击地址栏右侧的扩展程序图标，打开面板即可使用。
